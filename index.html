@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0b1120"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="PromptVault"/>
+  <meta name="description" content="PromptVault Cloud — Salvează, organizează pe liste și lansează rapid prompt-urile tale AI pe MacBook, iPhone, Android, tabletă și Windows."/>
+
+  <title>PromptVault Cloud — Manager de Prompt-uri AI</title>
+  <link rel="manifest" href="./manifest.json"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"/>
+  <link rel="apple-touch-icon" href="./icon-192.png"/>
+  <link rel="stylesheet" href="./styles.css"/>
+</head>
+<body data-mobile-view="list">
+
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+
+  <div class="app-shell">
+    <!-- ==================== 1. LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-bar">
+        <div class="brand-logo">&gt;_</div>
+        <div class="brand-title-wrap">
+          <div class="brand-title">PromptVault</div>
+          <div class="brand-sub">Web &amp; Cloud Sync v2.1</div>
+        </div>
+        <button id="themeToggleBtn" class="btn btn-sm" title="Schimbă tema (Întunecat / Luminos)">☀</button>
+      </div>
+
+      <!-- Account / Google Cloud Sync Card -->
+      <div id="accountHost" class="account-host"></div>
+
+      <!-- Quick Filters & Pro Tools -->
+      <div class="nav-section">
+        <div id="quickFiltersList"></div>
+        <div class="pro-tools-row">
+          <button id="openWizardBtn" class="btn btn-sm" title="Constructor Inteligent de Prompt-uri">✨ Kreator</button>
+          <button id="openTemplatesBtn" class="btn btn-sm" title="Galerie 15+ Șabloane Pro">📚 Șabloane</button>
+          <button id="openStatsBtn" class="btn btn-sm" title="Statistici Colecție">📊</button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span>LISTELE MELE</span>
+        <button id="newListSidebarBtn" class="btn btn-ghost btn-sm" style="color:var(--accent-text);">+ Listă nouă</button>
+      </div>
+
+      <div id="customListsContainer" class="lists-scroll"></div>
+
+      <div class="sidebar-footer">
+        <div class="io-row">
+          <button id="exportJsonBtn" class="btn btn-sm">📤 Exportă</button>
+          <button id="importJsonBtn" class="btn btn-sm">📥 Importă</button>
+          <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;"/>
+        </div>
+        <a class="win-download-link" href="https://github.com/AntoniozNx/PromptVault/releases/latest/download/PromptVault-Setup.exe" target="_blank" rel="noopener">
+          💻 Descarcă aplicația Windows (.EXE)
+        </a>
+        <div id="sidebarStatsText" class="sidebar-stats">0 liste · 0 prompt-uri</div>
+      </div>
+    </aside>
+
+    <!-- ==================== 2. MIDDLE CARDS PANE ==================== -->
+    <section class="middle-pane">
+      <div class="pane-header">
+        <button id="mobileMenuBtn" class="btn btn-sm mobile-menu-btn" style="display:none;" title="Deschide meniul de liste">☰</button>
+        <div class="pane-title-group">
+          <div id="paneTitleText" class="pane-title">📋 Toate prompt-urile</div>
+          <div id="paneCountText" class="pane-count">0 prompt-uri salvate</div>
+        </div>
+        <button id="middlePrimaryBtn" class="btn btn-primary">+ Prompt Nou</button>
+      </div>
+
+      <div class="filter-controls">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="text" placeholder="Caută titlu, cuvinte sau #etichete..."/>
+          <button id="clearSearchBtn" class="search-clear" style="display:none;">✕</button>
+        </div>
+        <div id="sortRowWrap" class="sort-row">
+          <label for="sortSelect">Ordonare:</label>
+          <select id="sortSelect">
+            <option value="0">Cele mai noi adăugate</option>
+            <option value="1">Modificate recent</option>
+            <option value="2">Alfabetic (A – Z)</option>
+            <option value="3">Cele mai des copiate</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cardsContainer" class="cards-scroll"></div>
+    </section>
+
+    <!-- ==================== 3. RIGHT EDITOR / VIEWER PANE ==================== -->
+    <main class="right-pane">
+      <!-- Personal Prompt Editor -->
+      <div id="personalEditorView" style="display:flex; flex-direction:column; height:100%; overflow:hidden;">
+        <div class="editor-topbar">
+          <div class="topbar-left">
+            <button id="mobileBackBtn" class="btn btn-sm mobile-back-btn">← Înapoi</button>
+            <span id="editorModeBadge" class="mode-badge">Editare</span>
+            <span id="dirtyStatusText" class="dirty-text">Salvat ✓</span>
+            <span id="toastPill" class="toast-pill" style="display:none;">✓ Salvat!</span>
+          </div>
+          <div class="topbar-right">
+            <button id="favToggleBtn" class="btn btn-sm" title="Marchează la Favorite">☆</button>
+            <button id="versionsBtn" class="btn btn-sm" title="Istoric versiuni anterioare">🕒 Versiuni</button>
+            <button id="publishCommBtn" class="btn btn-sm" title="Publică în Comunitatea Cloud">🌐 Publică</button>
+            <button id="duplicateBtn" class="btn btn-sm" title="Duplică prompt-ul">Duplică</button>
+            <button id="deletePromptBtn" class="btn btn-danger btn-sm" title="Șterge prompt-ul">Șterge</button>
+            <button id="savePromptBtn" class="btn btn-primary" title="Salvează (Ctrl+S / Cmd+S)">💾 Salvează</button>
+            <button id="copyPromptBtn" class="btn btn-success" title="Copiază prompt-ul completat">📋 Copiază</button>
+          </div>
+        </div>
+
+        <div class="editor-scroll">
+          <div>
+            <div class="field-label">
+              <strong>TITLU PROMPT</strong>
+              <span class="field-hint">Nume scurt și ușor de recunoscut în listă</span>
+            </div>
+            <input id="titleInput" type="text" maxlength="180" placeholder="ex: Explică un subiect greu pe înțelesul meu..."/>
+          </div>
+
+          <div class="meta-grid">
+            <div>
+              <div class="field-label"><strong>LISTA / CATEGORIA</strong></div>
+              <div class="list-select-row">
+                <select id="listSelect"></select>
+                <button id="inlineAddListBtn" class="btn btn-sm" title="Creează o listă nouă">+ Listă</button>
+              </div>
+            </div>
+            <div>
+              <div class="field-label"><strong>MODEL AI PREFERAT</strong></div>
+              <select id="targetAiSelect">
+                <option value="Oricare AI">Oricare AI</option>
+                <option value="ChatGPT">ChatGPT</option>
+                <option value="Claude">Claude</option>
+                <option value="Gemini">Gemini</option>
+                <option value="Perplexity">Perplexity</option>
+                <option value="Copilot">Copilot</option>
+              </select>
+            </div>
+            <div>
+              <div class="field-label">
+                <strong>ETICHETE</strong>
+                <span class="field-hint">ex: studiu, eseu</span>
+              </div>
+              <input id="tagsInput" type="text" maxlength="200" placeholder="studiu, examen, rezumat"/>
+            </div>
+          </div>
+
+          <!-- 1-Click Launch in AI -->
+          <div class="ai-launch-bar">
+            <span class="launch-label">🚀 Trimite rapid în AI:</span>
+            <button class="btn btn-sm ai-launch-btn" data-ai="ChatGPT">↗ ChatGPT</button>
+            <button class="btn btn-sm ai-launch-btn" data-ai="Claude">↗ Claude</button>
+            <button class="btn btn-sm ai-launch-btn" data-ai="Gemini">↗ Gemini</button>
+            <button class="btn btn-sm ai-launch-btn" data-ai="Perplexity">↗ Perplexity</button>
+            <button class="btn btn-sm ai-launch-btn" data-ai="Copilot">↗ Copilot</button>
+            <button id="nativeShareBtn" class="btn btn-sm" style="display:none;">📲 Partajează...</button>
+          </div>
+
+          <!-- Dynamic [Variables] Quick-Fill Card -->
+          <div id="variablesCard" class="vars-card" style="display:none;">
+            <div class="vars-header">
+              <span>⚡ Variabile rapide — completează opțional înainte de copiere sau lansare în AI:</span>
+              <button id="copyRawBtn" class="btn btn-ghost btn-sm">Copiază șablonul brut</button>
+            </div>
+            <div id="variablesGrid" class="vars-grid"></div>
+          </div>
+
+          <!-- Main Prompt Textarea -->
+          <div style="display:flex; flex-direction:column; flex:1;">
+            <div class="field-label">
+              <strong>TEXTUL PROMPT-ULUI <span class="field-hint">— Folosește [variabilă] pentru câmpuri dinamice</span></strong>
+              <span id="statsCounterText" class="field-hint">0 cuvinte · 0 caractere · ~0 tokeni</span>
+            </div>
+            <textarea id="contentInput" class="prompt-textarea" placeholder="Scrie sau lipește aici prompt-ul tău pentru AI...&#10;Sfat: orice scrii între paranteze drepte, ex. [subiect] sau [ton], devine automat câmp completabil rapid!"></textarea>
+          </div>
+
+          <!-- Personal Notes -->
+          <div>
+            <div class="field-label">
+              <strong>NOTIȚE PERSONALE (OPȚIONAL)</strong>
+              <span class="field-hint">Observații, instrucțiuni sau rezultate obținute</span>
+            </div>
+            <textarea id="notesInput" class="notes-textarea" placeholder="Detalii opționale despre cum folosești acest prompt..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Community Cloud Viewer -->
+      <div id="communityDetailView" class="comm-detail" style="display:none;">
+        <div>
+          <button id="mobileCommBackBtn" class="btn btn-sm mobile-back-btn" style="margin-bottom:10px;">← Înapoi la listă</button>
+          <h2 id="commTitleText">Comunitatea PromptVault Cloud</h2>
+          <div id="commMetaText" class="comm-meta" style="margin-top:4px;">Selectează un prompt din listă pentru a-l vizualiza.</div>
+        </div>
+        <textarea id="commContentBox" class="comm-body" readonly></textarea>
+        <div class="comm-actions">
+          <button id="commDeleteOwnBtn" class="btn btn-danger" style="display:none;">🗑 Șterge din Comunitate</button>
+          <button id="commLikeBtn" class="btn">🤍 Apreciază</button>
+          <button id="commCopyBtn" class="btn btn-success">📋 Copiază Prompt</button>
+          <button id="commSaveToMineBtn" class="btn btn-primary">📥 Salvează în listele mele</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== MOBILE BOTTOM TAB BAR ==================== -->
+    <nav class="mobile-nav">
+      <button class="mob-tab active" data-mob-action="prompts">
+        <span class="mob-ic">📋</span>
+        <span>Prompt-uri</span>
+      </button>
+      <button class="mob-tab" data-mob-action="lists">
+        <span class="mob-ic">🗂️</span>
+        <span>Liste</span>
+      </button>
+      <button class="mob-tab" data-mob-action="new">
+        <span class="mob-ic">➕</span>
+        <span>Adaugă</span>
+      </button>
+      <button class="mob-tab" data-mob-action="community">
+        <span class="mob-ic">🌐</span>
+        <span>Comunitate</span>
+      </button>
+      <button class="mob-tab" data-mob-action="templates">
+        <span class="mob-ic">📚</span>
+        <span>Șabloane</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== REUSABLE MODAL CONTAINER ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div id="modalBox" class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Titlu</h3>
+        <button id="modalCloseX" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Web SDK (Compat v10.14.1) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
