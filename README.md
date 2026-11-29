@@ -1,6 +1,10 @@
 # PromptVault
 
-Aplicație desktop **Windows (.EXE)** pentru salvarea, organizarea și lansarea rapidă a prompt-urilor AI pe liste personalizate, cu **Autentificare Google & Sincronizare Firebase Cloud**.
+Aplicație **Web & Mobile PWA** și desktop **Windows (.EXE)** pentru salvarea, organizarea și lansarea rapidă a prompt-urilor AI pe liste personalizate, cu **Autentificare Google & Sincronizare Firebase Cloud**.
+
+## 🌐 Aplicația Web & Mobile (PWA)
+
+- 🌐 **Aplicația Web (MacBook, iPhone, Android, Tabletă, orice Browser):** **[https://antonioznx.github.io/PromptVault/](https://antonioznx.github.io/PromptVault/)** *(poți alege și „Add to Home Screen” pe telefon/tabletă)*
 
 ## ⬇️ Descarcă pentru Windows (v2.0.0)
 
